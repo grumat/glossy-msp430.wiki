@@ -168,7 +168,9 @@ If you are skilled with the SMD soldering, you can DIY and reduce costs at a ver
 
 The second alternative with a more compact look is the *Baite* form-factor. The *Baite* form-factor is also a easy to find option on Ali-Express. It is used for AtMega ICPs and also for ST-Link clones for ARM parts. Thea are typically made from green plastic where you find the *Baite-Logo* on the plastic form.
 
-This option is very nice looking and to fit the TI 14-pin JTAG connector, I've moved the connector to the outer border of the case and a perfect fit was achieved. Also, PCB edges were designed to fit exactly on the internal mechanical stops found on the case and provide robustness. No moving PCB inside.
+![baite-logo-fs8.png](images/baite-logo-fs8.png)
+
+This option is very nice looking. The ARM version fits a 10 pin connector. To fit the TI 14-pin JTAG connector, I've decided to move the connector to the outer border of the case and a perfect fit was achieved. Also, PCB edges were designed to fit exactly on the internal mechanical stops found on the case and provide robustness. The PCB does not move inside.
 
 ![baite-open-fs8.png](images/baite-open-fs8.png)
 
