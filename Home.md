@@ -23,7 +23,7 @@ With the GDB protocol embedded in the emulation unit, al the knowledge is embedd
 - Embeds a database containing almost 500 family devices, with programming parameters, such as memory addresses and flash timing for a seamless compatibility.
 
 
-# The Black Magic Probe MSP430 Edition allows you to
+# The Glossy MSP430 allows you to
 
 - Load your application into the target Flash memory or RAM.
 - Single step through your program.
@@ -155,6 +155,8 @@ MSP430FR5994 and MSP430FR59941.
 # Getting Hardware
 
 By far the easiest way to test the project is to create a prototype using the Blue-Pill. A simple board design with this option is available in the repository. This version is so simple that one can do using a proto-board or some raster PCB board available on your favorite hobby store.
+
+![BluePill-BMP.png](https://github.com/grumat/glossy-msp430/blob/main/Hardware/BluePill-BMP/images/BluePill-BMP.png?raw=true)
 
 This option is simple and will be enough to drive a target using a fixed voltage of 3.3V, which may not an ideal solution for projects having another requirement.
 
