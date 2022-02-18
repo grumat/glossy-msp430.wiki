@@ -160,6 +160,8 @@ This option is simple and will be enough to drive a target using a fixed voltage
 
 But the repository also features two interesting alternatives. The first alternative is a complete setup, having a JTAG port and a separate UART port for the interface to the target MCU. Besides this, it has an exact form factor to replace a ST-Link clone, so you can buy a typical ST-Link on AliExpress or so, remove the bottom sticker to have access to the screws and replace the internal PCB by a new **Glossy MSP-430** board. What I've done on this case, I send the PCB gerber files to JLCPCB, which manufactured them, including components soldering. I just needed to solder the through-hole connectors and a had a nice professional looking JTAG emulator.
 
+![stlink-open-fs8.png](images/stlink-open-fs8.png)
+
 If you are skilled with the SMD soldering, you can DIY and reduce costs at a very attractive level, far less than a new MSP-FET. Just try the Blue-Pill variant and if you are satisfied with the results, jump into a professional looking solution. Firmware are exactly the same.
 
 
@@ -167,6 +169,8 @@ If you are skilled with the SMD soldering, you can DIY and reduce costs at a ver
 The second alternative with a more compact look is the *Baite* form-factor. The *Baite* form-factor is also a easy to find option on Ali-Express. It is used for AtMega ICPs and also for ST-Link clones for ARM parts. Thea are typically made from green plastic where you find the *Baite-Logo* on the plastic form.
 
 This option is very nice looking and to fit the TI 14-pin JTAG connector, I've moved the connector to the outer border of the case and a perfect fit was achieved. Also, PCB edges were designed to fit exactly on the internal mechanical stops found on the case and provide robustness. No moving PCB inside.
+
+![baite-open-fs8.png](images/baite-open-fs8.png)
 
 This form factor resembles an USB flash drive, but a bit larger.
 
