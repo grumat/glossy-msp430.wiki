@@ -164,17 +164,22 @@ But the repository also features two interesting alternatives. The first alterna
 
 If you are skilled with the SMD soldering, you can DIY and reduce costs at a very attractive level, far less than a new MSP-FET. Just try the Blue-Pill variant and if you are satisfied with the results, jump into a professional looking solution. Firmware are exactly the same.
 
+Except for the ST branding and all the STM inscription, these is definitely the nicest solution:
+
+![stlink-closed-fs8.png](images/stlink-closed-fs8.png)
 
 
-The second alternative with a more compact look is the *Baite* form-factor. The *Baite* form-factor is also a easy to find option on Ali-Express. It is used for AtMega ICPs and also for ST-Link clones for ARM parts. Thea are typically made from green plastic where you find the *Baite-Logo* on the plastic form.
+The second alternative with a more compact look is the *Baite* form-factor. The *Baite* form-factor is also a easy to find option on Ali-Express. It is used for AtMega ICPs and also for ST-Link clones for ARM parts. These are typically made from green plastic where you find the *Baite-Logo* on the plastic form:
 
 ![baite-logo-fs8.png](images/baite-logo-fs8.png)
 
-This option is very nice looking. The ARM version fits a 10 pin connector. To fit the TI 14-pin JTAG connector, I've decided to move the connector to the outer border of the case and a perfect fit was achieved. Also, PCB edges were designed to fit exactly on the internal mechanical stops found on the case and provide robustness. The PCB does not move inside.
+This option is also very nice looking. The ATMega/ARM versions comes with a 10 pin connector. To fit the TI 14-pin JTAG connector, I've decided to move the connector to the outer border of the case and a perfect fit was achieved. Also, PCB edges were designed to fit exactly on the internal mechanical stops found on the case and provide robustness. The PCB does not move inside.
 
 ![baite-open-fs8.png](images/baite-open-fs8.png)
 
-This form factor resembles an USB flash drive, but a bit larger.
+This form factor resembles an USB flash drive, but a bit larger. Note that because of space constraints this option does not offer a separate UART port, which is not a problem if you are happy with the two pins UART pins on the JTAG connector.
+
+![baite-closed-fs8.png](images/baite-closed-fs8.png)
 
 
 
