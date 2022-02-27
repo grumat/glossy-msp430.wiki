@@ -154,32 +154,58 @@ MSP430FR5994 and MSP430FR59941.
 
 # Getting Hardware
 
+There are some options where to apply the Glossy MSP430 firmware.
+
+
+## The STM32F103 Blue-Pill
+
 By far the easiest way to test the project is to create a prototype using the Blue-Pill. A simple board design with this option is available in the repository. This version is so simple that one can do using a proto-board or some raster PCB board available on your favorite hobby store.
 
 ![BluePill-BMP.png](https://github.com/grumat/glossy-msp430/blob/main/Hardware/BluePill-BMP/images/BluePill-BMP.png?raw=true)
 
 This option is simple and will be enough to drive a target using a fixed voltage of 3.3V, which may not an ideal solution for projects having another requirement.
 
-But the repository also features two interesting alternatives. The first alternative is a complete setup, having a JTAG port and a separate UART port for the interface to the target MCU. Besides this, it has an exact form factor to replace a ST-Link clone, so you can buy a typical ST-Link on AliExpress or so, remove the bottom sticker to have access to the screws and replace the internal PCB by a new **Glossy MSP-430** board. What I've done on this case, I send the PCB gerber files to JLCPCB, which manufactured them, including components soldering. I just needed to solder the through-hole connectors and a had a nice professional looking JTAG emulator.
+Just try the Blue-Pill variant and if you are satisfied with the results, jump into a professional looking solution. Firmware are exactly the same.
+
+But the repository also features two interesting alternatives.
+
+## The ST-Link Form Factor
+
+The first alternative is a complete setup, having a JTAG port and a separate UART port for the interface to the target MCU. Besides this, it has an exact form factor to replace a ST-Link clone, so you can buy a typical ST-Link on AliExpress or so, remove the bottom sticker to have access to the screws and replace the internal PCB by a new **Glossy MSP-430** board. What I've done on this case, I send the PCB gerber files to JLCPCB, which manufactured them, including components soldering. I just needed to solder the through-hole connectors and a had a nice professional looking JTAG emulator.
+
+This is a picture of the first prototype using the form factor:
 
 ![stlink-open-fs8.png](images/stlink-open-fs8.png)
 
-If you are skilled with the SMD soldering, you can DIY and reduce costs at a very attractive level, far less than a new MSP-FET. Just try the Blue-Pill variant and if you are satisfied with the results, jump into a professional looking solution. Firmware are exactly the same.
+If you are skilled with the SMD soldering, you can DIY and reduce costs at a very attractive level, far less than a new MSP-FET.
 
-Except for the ST branding and all the STM inscription, these is definitely the nicest solution:
+Except for the ST branding and all the plastic inscription, these is definitely the nicest solution. When reassembling all parts together, it should look like this:
 
 ![stlink-closed-fs8.png](images/stlink-closed-fs8.png)
 
 
-The second alternative with a more compact look is the *Baite* form-factor. The *Baite* form-factor is also a easy to find option on Ali-Express. It is used for AtMega ICPs and also for ST-Link clones for ARM parts. These are typically made from green plastic where you find the *Baite-Logo* on the plastic form:
+## The *Baite* Form Factor
+
+The second alternative with a more compact look is the *Baite* form-factor. The *Baite* form-factor is also an easy to find option on Amazon, eBay or Ali-Express.
+
+It is used for AtMega ICPs and also for ST-Link clones for conventional ARM parts. These are typically made from green plastic where you find the *Baite-Logo* on the bottom side:
 
 ![baite-logo-fs8.png](images/baite-logo-fs8.png)
 
-This option is also very nice looking. The ATMega/ARM versions comes with a 10 pin connector. To fit the TI 14-pin JTAG connector, I've decided to move the connector to the outer border of the case and a perfect fit was achieved. Also, PCB edges were designed to fit exactly on the internal mechanical stops found on the case and provide robustness. The PCB does not move inside.
+This option is also very nice looking. For this to work, I had to change the concept a bit.
+
+The ATMega/ARM versions comes with a 10 pin connector with a custom pin-out. But I wanted a standard TI 14-pin solution.  
+To fit the standard TI 14-pin JTAG connector, I've decided to move the connector to the outer border of the plastic case and a perfect fit was achieved.
+
+One problem with this modified concept is that the 10 pin connector is also used to keep the PCB mechanically stable. This means that moving the connector to the outer border of the case, mechanical stability was a compromise.
+
+To overcome this problem I've spend much time shaping the PCB so that edges fits the internal mechanical stops found on the case to provide robustness and stability. As I received the final prototype I was very proud of the final result: the PCB does not moved inside.
 
 ![baite-open-fs8.png](images/baite-open-fs8.png)
 
-This form factor resembles an USB flash drive, but a bit larger. Note that because of space constraints this option does not offer a separate UART port, which is not a problem if you are happy with the two pins UART pins on the JTAG connector.
+This form factor resembles an USB flash drive, but a bit larger. Note that because of space constraints this option does not offer a separate UART port, which is not a problem if you are happy with the two UART pins located on the standard TI JTAG connector.
+
+This is how it looks like:
 
 ![baite-closed-fs8.png](images/baite-closed-fs8.png)
 
@@ -187,9 +213,10 @@ This form factor resembles an USB flash drive, but a bit larger. Note that becau
 
 # Other Hardware to run the Glossy MSP430 debugger
 
-It is planned to make a firmware variant compatible with ST-Link clones, which are also quick solutions, but has the disadvantage that all JTAG I/O is performed using bit-banging, instead of SPI. SPI signals are far more stable and produces better results. Bit banging needs to be tightly trimmed so that pulse width is not shorter than 50ns per phase, since MSP430 devices are very critical to this. So firmware will compensate this adding `NOP` operations to consume time to produce shapes with not less than 50ns.
+It is planned to make a firmware variant compatible with ST-Link clones, which are also quick solutions, but has the disadvantage that all JTAG I/O is performed using bit-banging, instead of SPI. SPI signals are far more stable and produces better results.
+Although still not on my top priorities, I am researching a solution to implement using bit banging with an acceptable quality and programmable speed as an alternative to the SPI approach. Firmware currently implements a Timer+DMA cooperation for TCLK generation. Some improvements can be done on that approach to achieve this.
 
-As a result bit-banging is not so fast as with the SPI approach, which is not a real problem as this is very marginal on the final result.
+The second disadvantage is that ST-Link Clones can only operate with 3.3V.  
+Most MSP430 solutions reduces supply voltage since power consumption gains are significant. So this is not the ideal option.
 
-The second disadvantage is that the SPI version lets you clock with 9, 4.5, 2.25 and 1.25 MHz, configurable. this is important when voltage is lower, as the maximal JTAG clock speed decreases with the voltage. It is out of the scope for the bit-banging variant to offer configurable speeds, since you won't be able to connect in voltages lower than 3.3V.
 

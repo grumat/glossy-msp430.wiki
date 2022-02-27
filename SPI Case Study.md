@@ -324,7 +324,7 @@ This is the resulting signal of the function shown above:
 
 ![Shift IR Command (8-bit)](images/shift-ir.png "Shift IR Command (8-bit)")
 
-Note that 14 bits are actually necessary for this typical transfer, but the code here align to 16 bits, as described before to be compatible to SPI device limitations.
+Note that 14 bits are actually necessary for this typical transfer, but the code here align to 16 bits, as described before to be compatible to SPI device transfer size.
 
 In this example is possible to see a dummy start clock, with TMS in low state, keeping the JTAG interface in **Run/Idle State**. Another one is at the tail of the transfer.
 
@@ -337,21 +337,28 @@ The next example shows the 16-bit Shift-DR transfer:
 
 ![Shift DR Command (16-bit)](images/shift-dr.png "Shift IR Command (16-bit)")
 
-In this illustration you are able to see the bit banging mode issued before the SPI transfer occurs, rising TMS at the high level (and the huge performance cost to accomplish this). At the clock edge, 3 JTAG transitions happens (1-0-0) and are marked with dots, then 16 data bits, with the last marked by the rise of TMS, then 2 more state transitions. The remainder are the dummy pulses, required for SPI device alignment.
+In this illustration you are able to see the bit banging mode issued before the SPI transfer occurs, rising TMS at the high level (and the huge performance cost to accomplish this). At the clock edge, 3 JTAG transitions happens (1-0-0) and are marked with dots, then 16 data bits, with the last marked by the rise of TMS, then 2 more state transitions. The remainder are the dummy pulses, required for SPI device bit size.
+
+
+## More room to improvements?
+
+During the implementation tests I tried to reduce bus load by turning CPU off while DMA should take care of all pulse modulation and transfer operations.
+
+The Idea was to enable DMA channels for the SPI transfer, also and put CPU to sleep using the WFI instruction. A ISR was added at the last SPI DMA transfer to reactivate the CPU. For this to happen a compile flag called `OPT_JTAG_USING_DMA` was added and the approach was added.
+
+Unfortunately, this approach produced lower performance than polling the SPI control bits and putting/getting bytes from the SPI port. The results are shown on a table below:
 
 
 ## Performance
 
 The table below compares the duration of the initialization stage of the firmware. Values were taken from a logic analyzer.
 
-Step                        | Bit-Bang | JTAG over SPI | JTAG over SPI Polled
+Step                        | Bit-Bang | JTAG over SPI (DMA) | JTAG over SPI (Polled)
 ----------------------------|:--------:|:-------------:|:-------------------:
 Reset TAP to device id read |   705 µs |     619 µs    |        599 µs
 Ready to Connect            | 27.73 ms |    27.46 ms   |       27.35 ms
 
 > **Note:** Database lookup takes typical 19.8 ms, that represents most of the consumed time until the firmware is ready to connect.  SPI communication proves to be the best option, even with the additional bogus bits required for alignment.  
-Note that ST-Link clones cannot be used this way as there are no internal connection required for the timer.
+Note that ST-Link clones cannot be used this way as there are no internal connection required for the timer that controls the TMS signal.
 
-> **Note 2:** Two different algorithms for SPI where provided. The first uses DMA to transfer the bytes, and the second uses polled access. The results shows that WFI + ISR has a significant overhead, since packets are very small in that approach.
-
-> **Note 3:** I will develop a read memory benchmark routine to obtain a more expressive result.
+> **Note 2:** I will develop a read memory benchmark routine to obtain a more expressive result.
