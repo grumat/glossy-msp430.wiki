@@ -248,66 +248,66 @@ A readable assembly listing is done below, and shows that all complex hardware s
 ```asm
     .global _ZN7JtagDev9OnIrShiftEh
 _ZN7JtagDev9OnIrShiftEh:
-    push    {lr}    @
-    sub sp, sp, #12 @,,
-@ bmt\gpio.h:179:       return (port->IDR & kBitValue_) != 0;
-    ldr r3, .L130   @ tmp136,
-    ldr r3, [r3, #8]    @ _3, MEM[(volatile struct GPIO_TypeDef *)1073809408B].IDR
-@ drivers/JtagDev.spi.cpp:271:      container_t w = (data << kDataShift_);
-    lsls    r1, r1, #19 @ _7, tmp163,
-    tst r3, #128    @ _3,
-@ drivers/JtagDev.spi.cpp:274:          w |= ~kDataMask_;
+    push    {lr}            ;
+    sub sp, sp, #12         ;,,
+; bmt\gpio.h:179:       return (port->IDR & kBitValue_) != 0;
+    ldr r3, .L130           ; tmp136,
+    ldr r3, [r3, #8]        ; _3, MEM[(volatile struct GPIO_TypeDef *)1073809408B].IDR
+; drivers/JtagDev.spi.cpp:271:      container_t w = (data << kDataShift_);
+    lsls    r1, r1, #19     ; _7, tmp163,
+    tst r3, #128            ; _3,
+; drivers/JtagDev.spi.cpp:274:          w |= ~kDataMask_;
     it  ne
-    ornne   r1, r1, #133693440  @ tmp138, _7,
-    str r1, [sp]    @ tmp138, w
-    ldr r3, [sp]    @ w, w
-    rev r3, r3  @ _10, w
-@ drivers/JtagDev.spi.cpp:280:          w = __REV(w);
-    str r3, [sp]    @ _10, w
-@ bmt\timer.h:237:      case kTimCh4: timer->CCR4 = ccr; break;
-    ldr r1, .L130+4 @ addr.13_14,
-    ldrh    r3, [r1], #2    @ _12, toggles[0]
-@ bmt\timer.h:237:      case kTimCh4: timer->CCR4 = ccr; break;
-    mov r2, #1073741824 @ tmp141,
-    str r3, [r2, #64]   @ _12, MEM[(struct TIM_TypeDef *)1073741824B].CCR4
-@ bmt\dma.h:253:        dma->CCR = tmp;
-    ldr r3, .L130+8 @ tmp142,
-    movw    r0, #9616   @ tmp143,
-    str r0, [r3, #128]  @ tmp143, MEM[(struct DMA_Channel_TypeDef *)1073873024B].CCR
-@ bmt\dma.h:287:            dma->CMAR = (uint32_t)addr;
-    str r1, [r3, #140]  @ addr.13_14, MEM[(struct DMA_Channel_TypeDef *)1073873024B].CMAR
-@ bmt\dma.h:295:            dma->CPAR = (uint32_t)addr;
-    ldr r1, .L130+12    @ addr.15_15,
-    str r1, [r3, #136]  @ addr.15_15, MEM[(struct DMA_Channel_TypeDef *)1073873024B].CPAR
-@ bmt\dma.h:274:        dma->CNDTR = cnt;
-    movs    r1, #4  @ tmp147,
-    str r1, [r3, #132]  @ tmp147, MEM[(struct DMA_Channel_TypeDef *)1073873024B].CNDTR
-@ bmt\dma.h:260:        dma->CCR |= DMA_CCR_EN;
-    ldr r1, [r3, #128]  @ _16, MEM[(struct DMA_Channel_TypeDef *)1073873024B].CCR
-    orr r1, r1, #1  @ _17, _16,
-    str r1, [r3, #128]  @ _17, MEM[(struct DMA_Channel_TypeDef *)1073873024B].CCR
-@ bmt\timer.h:862:          timer_->CNT = 0;
-    movs    r3, #0  @ tmp151,
-    str r3, [r2, #36]   @ tmp151, MEM[(struct TIM_TypeDef *)1073741824B].CNT
-@ bmt\timer.h:863:      timer_->EGR = 1;
-    movs    r3, #1  @ tmp153,
-    str r3, [r2, #20]   @ tmp153, MEM[(struct TIM_TypeDef *)1073741824B].EGR
-@ bmt\timer.h:864:      timer_->CR1 |= TIM_CR1_CEN;
-    ldr r3, [r2]    @ _18, MEM[(struct TIM_TypeDef *)1073741824B].CR1
-    orr r3, r3, #1  @ _19, _18,
-    str r3, [r2]    @ _19, MEM[(struct TIM_TypeDef *)1073741824B].CR1
-@ drivers/JtagDev.spi.cpp:295:      SpiJtagDevice::PutStream(&w, &r, kStreamBytes_);
-    movs    r2, #2  @,
-    add r1, sp, #4  @,,
-    mov r0, sp  @,
-    bl  SpiTemplate::PutStream      @
-@ CMSIS_HAL/Core/Include/cmsis_gcc.h:903:   return __builtin_bswap32(value);
-    ldr r0, [sp, #4]    @ r, r
-    rev r0, r0  @ _21, r
-@ drivers/JtagDev.spi.cpp:323: }
-    ubfx    r0, r0, #19, #8 @, _21,,
-    add sp, sp, #12 @,,
-    ldr pc, [sp], #4    @
+    ornne   r1, r1, #133693440  ; tmp138, _7,
+    str r1, [sp]            ; tmp138, w
+    ldr r3, [sp]            ; w, w
+    rev r3, r3              ; _10, w
+; drivers/JtagDev.spi.cpp:280:          w = __REV(w);
+    str r3, [sp]            ; _10, w
+; bmt\timer.h:237:      case kTimCh4: timer->CCR4 = ccr; break;
+    ldr r1, .L130+4         ; addr.13_14,
+    ldrh    r3, [r1], #2    ; _12, toggles[0]
+; bmt\timer.h:237:      case kTimCh4: timer->CCR4 = ccr; break;
+    mov r2, #1073741824     ; tmp141,
+    str r3, [r2, #64]       ; _12, MEM[(struct TIM_TypeDef *)1073741824B].CCR4
+; bmt\dma.h:253:        dma->CCR = tmp;
+    ldr r3, .L130+8         ; tmp142,
+    movw    r0, #9616       ; tmp143,
+    str r0, [r3, #128]      ; tmp143, MEM[(struct DMA_Channel_TypeDef *)1073873024B].CCR
+; bmt\dma.h:287:            dma->CMAR = (uint32_t)addr;
+    str r1, [r3, #140]      ; addr.13_14, MEM[(struct DMA_Channel_TypeDef *)1073873024B].CMAR
+; bmt\dma.h:295:            dma->CPAR = (uint32_t)addr;
+    ldr r1, .L130+12        ; addr.15_15,
+    str r1, [r3, #136]      ; addr.15_15, MEM[(struct DMA_Channel_TypeDef *)1073873024B].CPAR
+; bmt\dma.h:274:        dma->CNDTR = cnt;
+    movs    r1, #4          ; tmp147,
+    str r1, [r3, #132]      ; tmp147, MEM[(struct DMA_Channel_TypeDef *)1073873024B].CNDTR
+; bmt\dma.h:260:        dma->CCR |= DMA_CCR_EN;
+    ldr r1, [r3, #128]      ; _16, MEM[(struct DMA_Channel_TypeDef *)1073873024B].CCR
+    orr r1, r1, #1          ; _17, _16,
+    str r1, [r3, #128]      ; _17, MEM[(struct DMA_Channel_TypeDef *)1073873024B].CCR
+; bmt\timer.h:862:          timer_->CNT = 0;
+    movs    r3, #0          ; tmp151,
+    str r3, [r2, #36]       ; tmp151, MEM[(struct TIM_TypeDef *)1073741824B].CNT
+; bmt\timer.h:863:      timer_->EGR = 1;
+    movs    r3, #1          ; tmp153,
+    str r3, [r2, #20]       ; tmp153, MEM[(struct TIM_TypeDef *)1073741824B].EGR
+; bmt\timer.h:864:      timer_->CR1 |= TIM_CR1_CEN;
+    ldr r3, [r2]            ; _18, MEM[(struct TIM_TypeDef *)1073741824B].CR1
+    orr r3, r3, #1          ; _19, _18,
+    str r3, [r2]            ; _19, MEM[(struct TIM_TypeDef *)1073741824B].CR1
+; drivers/JtagDev.spi.cpp:295:      SpiJtagDevice::PutStream(&w, &r, kStreamBytes_);
+    movs    r2, #2          ;,
+    add r1, sp, #4          ;,,
+    mov r0, sp              ;,
+    bl  SpiTemplate::PutStream      ;
+; CMSIS_HAL/Core/Include/cmsis_gcc.h:903:   return __builtin_bswap32(value);
+    ldr r0, [sp, #4]        ; r, r
+    rev r0, r0              ; _21, r
+; drivers/JtagDev.spi.cpp:323: }
+    ubfx    r0, r0, #19, #8 ;, _21,,
+    add sp, sp, #12         ;,,
+    ldr pc, [sp], #4        ;
 
 .L130:
     .word   1073809408
