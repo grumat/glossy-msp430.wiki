@@ -33,6 +33,11 @@ following path:
 C:\ti\msp430-gcc\msp430.dat
 ```
 
+> Later in this text we explain options to customize the board file. 
+> Please make sure you preserve the original board file and make copies 
+> when customizing it. Then you will need to adjust this parameter 
+> accordingly.
+
 VisualGDB's default port number is **2000**, and the command line is 
 quite simple:
 
@@ -43,6 +48,9 @@ gdb_agent_console.exe -p 2000 ..\msp430.dat
 
 You can create a **.bat** file on your desktop and add these lines to 
 it and just *double click* it to launch the *gdb_agent_console*.
+
+> Note that a complete description of the *gdb_agent_console* can be 
+> found on **chapter 4.7** of the [slau646f - MSP430 GCC Toolchain - Users Guide](https://www.ti.com/lit/ug/slau646f/slau646f.pdf)
 
 
 ### GDB commands before the device attach
@@ -71,9 +79,9 @@ The following table summarizes the current findings:
 |----------------------------------------|:------------:|:-----------:|
 | Command line usage                     |   complex    |    simple   |
 | RLE compression of memory read packets |     Yes      |      No     |
-| Erase Flash option                     |   command    |  automatic  |
+| Erase Flash option                     |   command    |  board file |
 | Target voltage adjust                  |   command    |  board file |
-| Force the use of hardware breakpoints  |     Yes      |      No     |
+| Force the use of hardware breakpoints  |     Yes      |  board file |
 | Verbose mode                           |     Yes      |      No     |
 | Selection of JTAG/SBW interface        |   flexible   |  only auto  |
 | Interface speed selection              |     Yes      |  automatic  |
@@ -172,23 +180,50 @@ Tests were performed using the **MSP-FET** and the latest **MSP430.dll**.
 
 ### Erase Flash Option
 
-It is not clear how this exactly works, but the *gdb_agent_console* has 
-no explicit for to erase flash memory, but supposedly it tracks the 
-attach/detach cycle of gdb to decide for a *mass erase* before the first 
-write packet.  
-The usual form is to support a `monitor erase` command send explicitly at 
-the start of the debug session to erase flash memory.
+The *gdb_agent_console* has a complete customizable way for the erase 
+and for details check the user's guide.
 
-> Newer gdb version supports this as part of the standard, but for this 
-> to operate, gdb needs to be compiled with XML support and the emulator 
-> needs to inform the memory layout. *Msp430-gdbproxy++* supports this 
-> feature, *gdb_agent_console* in the other way, not. Regardless, the use 
-> of this feature returns an error, caused by the lack of XML support.
+Basically you have two events called **`msp430_connectaction`** and 
+**`msp430_loadaction`**, indicating *start of a connection* and 
+*program load started*. One can associate values such as 
+**`unlockbsl`**, **`unlockprotected`**, **`resetbefore`**, 
+**`resetafter`**, **`erasefactory`**, **`erasemain`**, 
+**`erasemainandinfo`**, **`eraseuser`** and **`erasesegment`** to 
+configure the actions that can be done when the event occur.
+
+
+> Newer gdb version supports the **`vFlashErase`** command as part of 
+> the standard, but for this to operate, gdb needs to be compiled with 
+> XML support and the emulator needs to inform the memory layout. 
+> *Msp430-gdbproxy++* supports this feature, *gdb_agent_console* in the 
+> other way, not. Regardless, the use of this feature returns an error, 
+> caused by the lack of XML support. A fault from the *distro*.
 
 Another question regarding erase flash is how the *info memory* is 
 handled. In *msp430-gdbproxy++* this is a command line option, while 
-*gdb_agent_console* lets this behavior completely obscure, which needs 
-further investigation. 
+*gdb_agent_console* has a command that includes it.
+
+Regarding unlocking of the INFOA segment: there is no support on the 
+*msp430-gdbproxy++* to unlock the **`INFOA`** on devices that features 
+the `LOCKA` bit in the `FCTL3` register (**slau144**, **slau208**, 
+**slau272**, **slau335**, **slau367**, **slau445** and maybe others).  
+The *gdb_agent_console* has a **`unlockprotected`** option that covers 
+this option.
+
+Here is an example:
+```
+# config version=3.5
+$ msp430
+  msp430_drvr=msp430.dll
+  msp430_port=TIUSB
+  msp430_vcc=3.3
+  msp430_connectaction=unlockprotected
+  msp430_loadaction=erasemainandinfo
+$ /
+```
+
+> It is not recommended to edit the original board file, supplied with 
+> the compiler. Make a copy of `msp430.dat` and customize the copy.
 
 
 ### Target Voltage Adjust
@@ -200,8 +235,8 @@ on the early beginnings, debug emulators have ways to program lower
 target voltages.
 
 In the case of *msp430-gdbproxy++* this is achieved with a command line 
-option. FOr a target using 3V power supply the command line option would 
-be:
+option. If for example, a target using 3V power supply the command line 
+option would be:
 
 `--voltage=3000`
 
@@ -217,10 +252,10 @@ $ msp430
 $ /
 ```
 
-> Besides the counter intuitive delimiters, which reveals very *creative* 
+> Aside the counter intuitive delimiters, which reveals very *creative* 
 > developers (**Q:** Why not just clone the `.ini` file syntax supported 
 > by Win, Unix, Python, etc? **A:** Reinvent the wheel), the file syntax 
-> is quite simple.
+> is still quite simple.
 
 To adjust other target voltage I cannot recommend to edit the default 
 file, so we start duplicating it, for example:
@@ -238,31 +273,58 @@ looks like this:
 
 ### Force the Use of Hardware Breakpoints
 
-One interesting feature of the *msp430-gdbproxy++* is the possibility to 
-force the use of hardware breakpoints. To understand what this means, 
-think of a set of hardware embedded registers that are able to compare at 
-the fetch of a new instruction what the loaded address is and stop the 
-CPU execution when a match happen. The number of such hardware registers 
-vary according to the model of your MSP430 device. Larger parts have more 
-breakpoint registers, while lower can reduce this up to two instances.
+One interesting feature of the **MSP430** is the implementation of up to 
+8 hardware breakpoints. The maximal number of hardware breakpoint 
+registers vary according to the model of your MSP430 device. Larger parts 
+have more breakpoint registers, while lower can reduce this up to two 
+instances.  
+To understand what this means, think of a set of hardware embedded 
+registers that are able to compare at the instance of a new 
+*instruction fetch*, the current loaded address and stop the CPU 
+execution when a match happen.
 
 A software breakpoint works in a very similar way, reserving one of 
 these hardware registers to implement the software breakpoint feature.
-in this mode an invalid *instruction code* is written to the desired flash 
-memory where a breakpoint should hit and the hardware register is 
-programmed a bit different, so that the *instruction fetch contents* is 
-compared instead of the address. When a match occurs the CPU is stopped 
-at the hit. In the case the user continues the code, the 
-*invalid instruction code* is replaced by the correct instruction by your 
+In this mode, an invalid *instruction code* is written to the desired 
+flash memory where a breakpoint should hit and the hardware register is 
+programmed a bit different, so that the *instruction fetch <u>contents</u>* 
+is compared, instead of the address. When a match occurs the CPU is 
+stopped at the hit. In the case the user continues the code, the 
+*invalid instruction code* is replaced by the correct instruction by the 
 emulator *on the fly*, so that program logic is not affected.  
 To implement this, flash sectors containing breakpoints, are erased and 
 rewritten on every added/removed breakpoint, which reduces the flash 
 memory endurance.
 
-So enabling this option, you are limited to the number of hardware 
-breakpoint registers, but if you care, it is better to constantly 
-add/remove breakpoints from this limited set than degrade your flash 
-memory.
+So if you enable this option, you are limited to the number of hardware 
+breakpoint registers, it is better to constantly add/remove breakpoints 
+from the limited set, than degrade your flash memory.
+
+Both emulator offers a way to configure this behavior. On the 
+*msp430-gdbproxy++* this is configured by one of the following command 
+line options:
+ - `--bpmode=hard`
+ - `--bpmode=soft`
+ - `--bpmode=auto`
+
+On the *gdb_agent_console* you have only two options, which should be 
+adjusted on the board file:
+ - `msp430_default_breakpoint=software`
+ - `msp430_default_breakpoint=hardware`
+
+File contents example:
+
+```
+# config version=3.5
+$ msp430
+  msp430_drvr=msp430.dll
+  msp430_port=TIUSB
+  msp430_default_breakpoint=hardware
+$ /
+```
+
+> It is not recommended to edit the original board file, supplied with 
+> the compiler. Make a copy of `msp430.dat` and customize the copy.
 
 
 ### Verbose Mode
@@ -310,13 +372,16 @@ provided on the **JTAG** interface to verify error rate. So this should
 be considered a point of concern if constraints apply to your setup.
 
 for *msp430-gdbproxy--* you have three different options to control 
-speed: `--ifacespeed=fast`, `--ifacespeed=medium` or `--ifacespeed=slow`. 
+speed: 
+ - `--ifacespeed=fast`,
+ - `--ifacespeed=medium` or 
+ - `--ifacespeed=slow`. 
 
 
 ### Crashes on Unit Test Application
 
 Currently, a serious problem happened with *gdb_agent_console* and 
-*Spy-by-Wire* connections: Running the **UnitTest.exe** with the test 
+*Spy-bi-Wire* connections: Running the **UnitTest.exe** with the test 
 number **2** causes a hang. The link simply stops responding. The same 
 does not happen when using **JTAG** mode or the *msp430-gdbproxy++* 
 agent.  
