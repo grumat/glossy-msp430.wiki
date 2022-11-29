@@ -1,0 +1,13 @@
+@startuml emex_exchange_flow
+
+(*) --> "IR(IR_EMEX_DATA_EXCHANGE32)"
+--> "DR32(Address)" as addr
+--> "DR32(Data)"
+--> if "more transfers?"
+  ----> addr
+else
+  --> [n] "IR(<any>)"
+  --> (*)
+endif
+
+@enduml
