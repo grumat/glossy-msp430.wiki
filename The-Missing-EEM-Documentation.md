@@ -1,10 +1,8 @@
-# The Missing EEM Documentation
-
 This documentation was taking from the TI SLAU2008Q datasheet and slightly extended 
 to improve contents.
 
 
-## (1) Embedded Emulation Module (EEM) Introduction
+# (1) Embedded Emulation Module (EEM) Introduction
 
 Every MSP430 microcontroller implements an EEM. It is accessed and 
 controlled through either 4-wire JTAG mode or Spy-Bi-Wire mode. Each 
@@ -43,10 +41,10 @@ debuggers supporting the MSP430 devices have the same or a similar
 feature set. For details, see the user's guide of the applicable debugger.
 
 
-## (2) EEM Building Blocks
+# (2) EEM Building Blocks
 
 
-### Triggers
+## Triggers
 
 The event control in the EEM of the MSP430 system consists of triggers, 
 which are internal signals indicating that a certain event has happened. 
@@ -84,7 +82,7 @@ example, a complex trigger can signal when a particular value is written
 into a user-specified address.
 
 
-### Trigger Sequencer
+## Trigger Sequencer
 
 The trigger sequencer allows the definition of a certain sequence of 
 trigger signals before an event is accepted for a break or state storage 
@@ -100,7 +98,7 @@ The trigger sequencer always starts at State 0 and must execute to State
 be bypassed.
 
 
-### State Storage (Internal Trace Buffer)
+## State Storage (Internal Trace Buffer)
 
 The state storage function uses a built-in buffer to store MAB, MDB, and 
 CPU control signal information (that is, read, write, or instruction 
@@ -109,7 +107,7 @@ entries. The flexible configuration allows the user to record the
 information of interest very efficiently.
 
 
-### Cycle Counter
+## Cycle Counter
 
 The cycle counter provides one or two 40-bit counters to measure the 
 cycles used by the CPU to execute certain tasks. On some devices, the 
@@ -118,7 +116,7 @@ for example, conditional profiling, such as profiling a specific section
 of code.
 
 
-### Clock Control
+## Clock Control
 
 The EEM provides device-dependent flexible clock control. This is useful 
 in applications where a running clock is needed for peripherals after the 
@@ -131,7 +129,7 @@ running clock and modules that must be stopped when the CPU is stopped
 due to a breakpoint.
 
 
-## (3) EEM Configurations
+# (3) EEM Configurations
 
 Table 1 gives an overview of the EEM configurations. The implemented 
 configuration is device-dependent, and details can be found in the 
@@ -165,7 +163,7 @@ In general, the following features can be found on any device:
 - At least one 40-bit cycle counter
 - Enhanced clock control with individual control of module clocks
 
-### MSP430.dll Implementation Details
+## MSP430.dll Implementation Details
 
 > Files: `DLL430_v3\src\TI\DLL430\EM\EmulationManager\EmulationManager430Create.cpp`, 
 `DLL430_v3\src\TI\DLL430\EM\EmulationManager\EmulationManager430Create.cpp`
@@ -223,7 +221,7 @@ block but it requires a specific sequence of triggers to react.
 > to be part of both, a direct breakpoint trigger and part of a sequence. 
 
 
-## (4) Data Exchange with the EEM module
+# (4) Data Exchange with the EEM module
 
 A set of hardware registers are provided to control emulation. These are 
 accessible through the JTAG/SBW emulation port.
@@ -276,7 +274,7 @@ endif
 `EEM(<hw-register>)` will be used.
 
 
-### Read or Write Operation
+## Read or Write Operation
 
 When accessing a register on the EEM, to specify a read operation it is 
 necessary to add 1 to the register base address. In other words, each 
@@ -284,12 +282,12 @@ register repeats twice in the address space. even addresses are used to
 perform a write operation, while odd values retrieves register contents.
 
 
-## (5) Emulation Hardware Registers
+# (5) Emulation Hardware Registers
 
 This section briefly describes the EEM register map.
 
 
-### Trigger blocks TB0 to TB9
+## Trigger blocks TB0 to TB9
 
 Trigger blocks are used as inputs to the **Combination Trigger AND Matrix**, 
 sequentially organized in a series of four registers each.
@@ -320,7 +318,7 @@ Files: `DLL430_v3\src\TI\DLL430\EM\TriggerManager\TriggerManager430.cpp`,
 `DLL430_v3\src\TI\DLL430\EM\Trigger\Trigger430.h`
 
 
-#### `MBTRIGxVAL` Register (`TB`*n*+`0x0000`)
+### `MBTRIGxVAL` Register (`TB`*n*+`0x0000`)
 
 This is the reference value to be used for comparison. In case of a 
 breakpoint here you would put the address where the CPU has to stop.
@@ -330,7 +328,7 @@ A trigger obtain a source value based on the configuration of the
 value programmed into `MBTRIGxVAL`.
 
 
-#### `MBTRIGxCTL` register (`TB`*n*+`0x0002`)
+### `MBTRIGxCTL` register (`TB`*n*+`0x0002`)
 
 Each memory trigger block can be independently selected to compare either 
 the **MAB** or the **MDB** with a given value.  
@@ -429,7 +427,7 @@ Fetch, R/W and DMA.
   than `MBTRIG0VAL`.
 
 
-#### `MBTRIGxMSK` register (`TB`*n*+`0x0004`)
+### `MBTRIGxMSK` register (`TB`*n*+`0x0004`)
 
 Each memory trigger block can be independently selected to compare either 
 the MAB or the MDB with a given value. Depending on the implemented EEM, 
@@ -462,7 +460,7 @@ The `EEM_defs.h` predefines some common values:
 - **MASK_LBYTE (`0x000FF`)**
 
 
-#### `MBTRIGxCMB` register (`TB`*n*+`0x0004`)
+### `MBTRIGxCMB` register (`TB`*n*+`0x0004`)
 
 Triggers can be combined to form more complex triggers. Once a condition 
 is met, you can signal it to one of the matrix outputs.
@@ -479,7 +477,7 @@ This register uses the same definitions as the **BREAKREACT** register,
 described below.
 
 
-### `BREAKREACT` (`0x80`/`0x81`) *
+## `BREAKREACT` (`0x80`/`0x81`) *
 
 > The `BREAK_REACT` is an alias for `BREAKREACT`.
 
@@ -522,7 +520,7 @@ Files: `DLL430_v3\src\TI\DLL430\EM\TriggerManager\TriggerManager430.cpp`,
 `DLL430_v3\src\TI\DLL430\EM\TriggerManager\TriggerManager430.h`
 
 
-### `GENCTRL`: General Debug Control Register (`0x82`/`0x83`) *
+## `GENCTRL`: General Debug Control Register (`0x82`/`0x83`) *
 
 > The `MX_GENCNTRL` is an alias for `GENCNTRL`.
 
@@ -548,7 +546,7 @@ the MCU  (`GCC_EXTENDED` only?)
 (CPUXv2 only?)
 
 
-### `GENCLKCTRL`: EEM General Clock Control Register (`0x88`/`0x89`)
+## `GENCLKCTRL`: EEM General Clock Control Register (`0x88`/`0x89`)
 
 The EEM (Extended) General Clock Control allows one to configure the 
 behavior of the system clocks (i.e., **ACLK**, **MCLK**, **SMCLK**, 
@@ -591,7 +589,7 @@ The default configuration for **CPU** and **CPUX** models is:
 > A reset is required for those options to take effect.
 
 
-### `MODCLKCTRL0`: EEM Module Clock Control Register 0 (`0x8A`/`0x8B`)
+## `MODCLKCTRL0`: EEM Module Clock Control Register 0 (`0x8A`/`0x8B`)
 
 Clock for selected modules switch off (logic AND operation) (only for 
 extended clock control, else ignored)
@@ -627,7 +625,7 @@ database. On CPUXv2 this is partially cached by a questionable procedure.
 > A reset is required for those options to take effect.
 
 
-### `EVENT_REACT` (`0x94`/`0x95`)
+## `EVENT_REACT` (`0x94`/`0x95`)
 
 This is the event reaction register, where each bit enables a connection 
 to the **AND-matrix Combination registers**, used to trigger a cycle 
@@ -636,7 +634,7 @@ counter.
 > **NOTE:** This register is not used in the **MSP430.dll**.
 
 
-### `EVENT_CTRL` (`0x96`/`0x97`)
+## `EVENT_CTRL` (`0x96`/`0x97`)
 
 |   15  |   14  |   13  |   12  |   11  |   10  |   9   |   8   |
 |:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|
@@ -649,7 +647,7 @@ counter.
 > This register is not used on the current **MSP430.dll** implementation.
 
 
-### `STOR_REACT` (`0x98`/`0x99`)
+## `STOR_REACT` (`0x98`/`0x99`)
 
 > This register is missing in current **EEM_defs.h** header file and was 
 > obtained directly from **MSP430.DLL** source files.
@@ -695,7 +693,7 @@ Files: `DLL430_v3\src\TI\DLL430\EM\TriggerManager\TriggerManager430.cpp`,
 `DLL430_v3\src\TI\DLL430\EM\TriggerManager\TriggerManager430.h`
 
 
-### `STOR_ADDR` (`0x9A`/`0x9B`)
+## `STOR_ADDR` (`0x9A`/`0x9B`)
 
 This register is used to setup the address of the trace buffer before 
 reading data using the `STOR_DPORT` register.
@@ -778,7 +776,7 @@ if (isDirty)
 ```
 
 
-### `STOR_DPORT` (`0x9C`/`0x9D`)
+## `STOR_DPORT` (`0x9C`/`0x9D`)
 
 > This register is missing in current **EEM_defs.h** header file and was 
 > obtained directly from **MSP430.DLL** source files.
@@ -806,7 +804,7 @@ access returns the **MAB** and the second access returns the **MDB**.
 > It is not known if write access is allowed for this register.
 
 
-### `STOR_CTL` (`0x9E`/`0x9F`)
+## `STOR_CTL` (`0x9E`/`0x9F`)
 
 This register controls the trace buffer. The trace buffer has space for 
 up to 8 samples. Each position of this buffer contains the 16-bit value 
@@ -848,7 +846,7 @@ sampled according to a flexible set of trigger configurations.
   - **`VAR_WATCH2` (`0x4000`)**: Six
   - **`VAR_WATCH3` (`0x6000`)**: Eight
 
-#### Examples
+### Examples
 
 > The following examples uses a C-style meta-language, but keep in mind 
 > that there is no direcrt way to assign value in memory, like a usual C 
@@ -897,7 +895,7 @@ trace buffer. Example in `_hal_WaitForStorage` in
 `Bios\src\hal\macros\WaitForStorage.c`.
 
 
-### `NXTSTATE0` (`0xA0`/`0xA1`)
+## `NXTSTATE0` (`0xA0`/`0xA1`)
 
 > This register is missing in current **EEM_defs.h** header file and was 
 > obtained directly from **MSP430.DLL** source files.
@@ -917,7 +915,7 @@ Files: `DLL430_v3\src\TI\DLL430\EM\Sequencer\Sequencer430.cpp`,
 `DLL430_v3\src\TI\DLL430\EM\Sequencer\Sequencer430.h`
 
 
-### `NXTSTATE1` (`0xA2`/`0xA3`)
+## `NXTSTATE1` (`0xA2`/`0xA3`)
 
 > This register is missing in current **EEM_defs.h** header file and was 
 > obtained directly from **MSP430.DLL** source files.
@@ -937,7 +935,7 @@ Files: `DLL430_v3\src\TI\DLL430\EM\Sequencer\Sequencer430.cpp`,
 `DLL430_v3\src\TI\DLL430\EM\Sequencer\Sequencer430.h`
 
 
-#### `SEQ_CTL` (`0xA6`/`0xA7`)
+### `SEQ_CTL` (`0xA6`/`0xA7`)
 
 > This register is missing in current **EEM_defs.h** header file and was 
 > obtained directly from **MSP430.DLL** source files.
@@ -963,7 +961,7 @@ Files: `DLL430_v3\src\TI\DLL430\EM\Sequencer\Sequencer430.cpp`,
 `DLL430_v3\src\TI\DLL430\EM\Sequencer\Sequencer430.h`
 
 
-#### `CCNT0CTL` (`0xB0`/`0xB1`) / CCNT1CTL (`0xB8`/`0xB9`)
+### `CCNT0CTL` (`0xB0`/`0xB1`) / CCNT1CTL (`0xB8`/`0xB9`)
 
 This register is the general control for the cycle counter.
 
@@ -1025,7 +1023,7 @@ Files: `DLL430_v3\src\TI\DLL430\EEM\CycleCounter.cpp`,
 `DLL430_v3\src\TI\DLL430\EM\CycleCounter\CycleCounter430.h`
 
 
-#### `CCNT0L` (`0xB2`/`0xB3`) / CCNT0H (`0xB4`/`0xB5`) / CCNT1L (`0xBA`/`0xBB`) / CCNT1H (`0xBC`/`0xBD`)
+### `CCNT0L` (`0xB2`/`0xB3`) / CCNT0H (`0xB4`/`0xB5`) / CCNT1L (`0xBA`/`0xBB`) / CCNT1H (`0xBC`/`0xBD`)
 
 These registers stores the 24-bit counters 0 and 1. Counters are split in 
 two parts.
@@ -1079,7 +1077,7 @@ Files: `DLL430_v3\src\TI\DLL430\EEM\CycleCounter.cpp`,
 `DLL430_v3\src\TI\DLL430\EM\CycleCounter\CycleCounter430.h`
 	
 
-#### `CCNT1REACT` (`0xBE`/`0xBF`)
+### `CCNT1REACT` (`0xBE`/`0xBF`)
 
 > The `CCNT1_REACT` is an alias for `CCNT1REACT`.
 
