@@ -248,26 +248,6 @@ performed. The mode will end as soon as a new IR is started.
 The advantage of this algorithm is that all registers can be adjusted in 
 a bulk.
 
-<div hidden>
-
-```
-@startuml emex_exchange_flow
-
-(*) --> "IR(IR_EMEX_DATA_EXCHANGE32)"
---> "DR32(Address)" as addr
---> "DR32(Data)"
---> if "more transfers?"
-  ----> addr
-else
-  --> [n] "IR(<any>)"
-  --> (*)
-endif
-
-@enduml
-```
-
-</div>
-
 ![EEM Data Exchange](images/emex_exchange_flow.svg)
 
 **Used Notation**: For the examples in this text the *pseudo-function* 
