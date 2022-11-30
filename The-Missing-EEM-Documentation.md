@@ -1,5 +1,5 @@
-This documentation was taking from the TI SLAU2008Q datasheet and slightly extended 
-to improve contents.
+This documentation was taking from the TI SLAU2008Q datasheet and 
+slightly extended to improve contents.
 
 
 # (1) Embedded Emulation Module (EEM) Introduction
@@ -166,7 +166,10 @@ In general, the following features can be found on any device:
 ## MSP430.dll Implementation Details
 
 > **Files:**  
-DLL430_v3\src\TI\DLL430\EM\EmulationManager\EmulationManager430Create.cpp`, `DLL430_v3\src\TI\DLL430\EM\EmulationManager\EmulationManager430Create.cpp`, `DLL430_v3\src\TI\DLL430\EM\TriggerManager\TriggerManager430.cpp`, `DLL430_v3\src\TI\DLL430\EM\TriggerManager\TriggerManager430.h`
+`DLL430_v3\src\TI\DLL430\EM\EmulationManager\EmulationManager430Create.cpp`, 
+`DLL430_v3\src\TI\DLL430\EM\EmulationManager\EmulationManager430Create.cpp`, 
+`DLL430_v3\src\TI\DLL430\EM\TriggerManager\TriggerManager430.cpp`, 
+`DLL430_v3\src\TI\DLL430\EM\TriggerManager\TriggerManager430.h`
 
 | Family                 | Implementation Class | Abrev. |
 |:----------------------:|:--------------------:|:------:|
@@ -629,7 +632,8 @@ counter.
 ## `STOR_REACT` (`0x98`/`0x99`)
 
 > **Files:**  
-`DLL430_v3\src\TI\DLL430\EM\TriggerManager\TriggerManager430.cpp`, `DLL430_v3\src\TI\DLL430\EM\TriggerManager\TriggerManager430.h`
+`DLL430_v3\src\TI\DLL430\EM\TriggerManager\TriggerManager430.cpp`, 
+`DLL430_v3\src\TI\DLL430\EM\TriggerManager\TriggerManager430.h`
 
 > This register is missing in current **EEM_defs.h** header file and was 
 > obtained directly from **MSP430.DLL** source files.
@@ -789,7 +793,14 @@ access returns the **MAB** and the second access returns the **MDB**.
 ## `STOR_CTL` (`0x9E`/`0x9F`)
 
 > **Files:**  
-`DLL430_v3\src\TI\DLL430\EM\StateStorage430\StateStorage430.h`, `DLL430_v3\src\TI\DLL430\EM\StateStorage430\StateStorage430.cpp`, `DLL430_v3\src\TI\DLL430\EM\Trace\Trace430.h`, `DLL430_v3\src\TI\DLL430\EM\Trace\Trace430.cpp`, `DLL430_v3\src\TI\DLL430\EM\Trigger\Trigger430.cpp`, `DLL430_v3\src\TI\DLL430\EM\Trigger\Trigger430.h`, `DLL430_v3\src\TI\DLL430\EM\VariableWatch\VariableWatch430.h`, `DLL430_v3\src\TI\DLL430\EM\VariableWatch\VariableWatch430.cpp`
+`DLL430_v3\src\TI\DLL430\EM\StateStorage430\StateStorage430.h`, 
+`DLL430_v3\src\TI\DLL430\EM\StateStorage430\StateStorage430.cpp`, 
+`DLL430_v3\src\TI\DLL430\EM\Trace\Trace430.h`, 
+`DLL430_v3\src\TI\DLL430\EM\Trace\Trace430.cpp`, 
+`DLL430_v3\src\TI\DLL430\EM\Trigger\Trigger430.cpp`, 
+`DLL430_v3\src\TI\DLL430\EM\Trigger\Trigger430.h`, 
+`DLL430_v3\src\TI\DLL430\EM\VariableWatch\VariableWatch430.h`, 
+`DLL430_v3\src\TI\DLL430\EM\VariableWatch\VariableWatch430.cpp`
 
 This register controls the trace buffer. The trace buffer has space for 
 up to 8 samples. Each position of this buffer contains the 16-bit value 
