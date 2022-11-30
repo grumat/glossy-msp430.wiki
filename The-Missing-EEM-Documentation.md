@@ -165,8 +165,8 @@ In general, the following features can be found on any device:
 
 ## MSP430.dll Implementation Details
 
-> Files: `DLL430_v3\src\TI\DLL430\EM\EmulationManager\EmulationManager430Create.cpp`, 
-`DLL430_v3\src\TI\DLL430\EM\EmulationManager\EmulationManager430Create.cpp`
+> **Files:**  
+DLL430_v3\src\TI\DLL430\EM\EmulationManager\EmulationManager430Create.cpp`, `DLL430_v3\src\TI\DLL430\EM\EmulationManager\EmulationManager430Create.cpp`, `DLL430_v3\src\TI\DLL430\EM\TriggerManager\TriggerManager430.cpp`, `DLL430_v3\src\TI\DLL430\EM\TriggerManager\TriggerManager430.h`
 
 | Family                 | Implementation Class | Abrev. |
 |:----------------------:|:--------------------:|:------:|
@@ -193,9 +193,6 @@ These are the properties used during object creation:
 | Sequencer                |     |     |  Y  |       |     |   Y  |   Y  |
 | Trace Buffer             |     |     |  Y  |       |     |      |   Y  |
 | Variable Watch           |     |     |     |       |     |      |   Y  |
-
-> Files: `DLL430_v3\src\TI\DLL430\EM\TriggerManager\TriggerManager430.cpp`,
-`DLL430_v3\src\TI\DLL430\EM\TriggerManager\TriggerManager430.h`
 
 Depending on the architecture, up to 10 triggers are available. These are 
 layed out so that the *bus triggers* uses the leftmost columns of the 
@@ -269,6 +266,12 @@ This section briefly describes the EEM register map.
 
 ## Trigger blocks TB0 to TB9
 
+> **Files:**  
+`DLL430_v3\src\TI\DLL430\EM\TriggerManager\TriggerManager430.cpp`,
+`DLL430_v3\src\TI\DLL430\EM\TriggerManager\TriggerManager430.h`,
+`DLL430_v3\src\TI\DLL430\EM\Trigger\Trigger430.cpp`,
+`DLL430_v3\src\TI\DLL430\EM\Trigger\Trigger430.h`
+
 Trigger blocks are used as inputs to the **Combination Trigger AND Matrix**, 
 sequentially organized in a series of four registers each.
 
@@ -291,11 +294,6 @@ The following table lists addresses for each register.
 > write mode, while odd values are used to retrieve contents.
 
 Note that **TB8** and **TB9** refers to the CPU register.
-
-Files: `DLL430_v3\src\TI\DLL430\EM\TriggerManager\TriggerManager430.cpp`,
-`DLL430_v3\src\TI\DLL430\EM\TriggerManager\TriggerManager430.h`,
-`DLL430_v3\src\TI\DLL430\EM\Trigger\Trigger430.cpp`,
-`DLL430_v3\src\TI\DLL430\EM\Trigger\Trigger430.h`
 
 
 ### `MBTRIGxVAL` Register (`TB`*n*+`0x0000`)
@@ -461,6 +459,10 @@ described below.
 
 > The `BREAK_REACT` is an alias for `BREAKREACT`.
 
+> **Files:**  
+`DLL430_v3\src\TI\DLL430\EM\TriggerManager\TriggerManager430.cpp`,
+`DLL430_v3\src\TI\DLL430\EM\TriggerManager\TriggerManager430.h`
+
 This is the break reaction register, that individually controls the 
 **CPU Stop** feature of the EEM. Each bit activates one line that is 
 OR-ed to stop the CPU.
@@ -495,9 +497,6 @@ present on the **L** devices.
 present on the **L** devices.
 - **EN9**: This is the output 9 of the AND-Matrix. This output is only 
 present on the **L** devices.
-
-Files: `DLL430_v3\src\TI\DLL430\EM\TriggerManager\TriggerManager430.cpp`,
-`DLL430_v3\src\TI\DLL430\EM\TriggerManager\TriggerManager430.h`
 
 
 ## `GENCTRL`: General Debug Control Register (`0x82`/`0x83`) *
@@ -629,6 +628,9 @@ counter.
 
 ## `STOR_REACT` (`0x98`/`0x99`)
 
+> **Files:**  
+`DLL430_v3\src\TI\DLL430\EM\TriggerManager\TriggerManager430.cpp`, `DLL430_v3\src\TI\DLL430\EM\TriggerManager\TriggerManager430.h`
+
 > This register is missing in current **EEM_defs.h** header file and was 
 > obtained directly from **MSP430.DLL** source files.
 
@@ -669,9 +671,6 @@ fetch) in a nonintrusive manner. The built-in buffer can hold up to eight
 entries. The flexible configuration allows the user to record the 
 information of interest very efficiently.
 
-Files: `DLL430_v3\src\TI\DLL430\EM\TriggerManager\TriggerManager430.cpp`,
-`DLL430_v3\src\TI\DLL430\EM\TriggerManager\TriggerManager430.h`
-
 
 ## `STOR_ADDR` (`0x9A`/`0x9B`)
 
@@ -693,8 +692,9 @@ more data. See `STOR_CTL::STOR_ONE_SHOT` and `STOR_CTL::STOR_RESET`. This
 also the case when the `STOR_CTL::STOR_FULL` bit is set.
 
 This algorithm shown the condition to reset the trace buffer:
+
 ```cpp
-writePos = STOR_ADDR >> 10;
+writePos = EEM(STOR_ADDR) >> 10;
 if (EEM(STOR_CTL) & STOR_ONE_SHOT)
 {
 	if((EEM(STOR_CTL) & STOR_FULL) || (writePos == 0))
@@ -707,6 +707,7 @@ if (EEM(STOR_CTL) & STOR_ONE_SHOT)
 
 Basically to read the current stored trace samples you should follow this 
 algorithm:
+
 ```cpp
 // No FIFO implemented on Variable Watch
 assert((EEM(STOR_CTL) & 0x06) != STOR_MODE_VAR_WATCH)
@@ -735,6 +736,7 @@ if ((readPos != writePos) || isFull)
 For *Variable Watch* algorithm is simpler, since there is no queue. 
 Triggers store samples in the programmed trace buffer cell, so a linear 
 buffer read is recommended:
+
 ```cpp
 // Variable Watch just read current contents
 assert((EEM(STOR_CTL) & 0x06) == STOR_MODE_VAR_WATCH)
@@ -749,7 +751,7 @@ if (isDirty)
 		// Read values MAB, MDB und control
 		mabValue = EEM(STOR_DPORT);
 		mdbValue = EEM(STOR_DPORT);
-		//ctrlValue = EEM(STOR_DPORT); // not used
+		//ctrlValue = EEM(STOR_DPORT); // not used in this mode
 		// TODO: Do something with the values
 	}
 }
@@ -785,6 +787,9 @@ access returns the **MAB** and the second access returns the **MDB**.
 
 
 ## `STOR_CTL` (`0x9E`/`0x9F`)
+
+> **Files:**  
+`DLL430_v3\src\TI\DLL430\EM\StateStorage430\StateStorage430.h`, `DLL430_v3\src\TI\DLL430\EM\StateStorage430\StateStorage430.cpp`, `DLL430_v3\src\TI\DLL430\EM\Trace\Trace430.h`, `DLL430_v3\src\TI\DLL430\EM\Trace\Trace430.cpp`, `DLL430_v3\src\TI\DLL430\EM\Trigger\Trigger430.cpp`, `DLL430_v3\src\TI\DLL430\EM\Trigger\Trigger430.h`, `DLL430_v3\src\TI\DLL430\EM\VariableWatch\VariableWatch430.h`, `DLL430_v3\src\TI\DLL430\EM\VariableWatch\VariableWatch430.cpp`
 
 This register controls the trace buffer. The trace buffer has space for 
 up to 8 samples. Each position of this buffer contains the 16-bit value 
@@ -826,6 +831,7 @@ sampled according to a flexible set of trigger configurations.
   - **`VAR_WATCH2` (`0x4000`)**: Six
   - **`VAR_WATCH3` (`0x6000`)**: Eight
 
+
 ### Examples
 
 > The following examples uses a C-style meta-language, but keep in mind 
@@ -860,22 +866,16 @@ EEM(STOR_CTL) |= STOR_MODE_VAR_WATCH | STOR_EN | STOR_RESET;
 EEM(STOR_CTL) |= 0xe000; //Watch triggers 0-15
 ```
 
-See files: `DLL430_v3\src\TI\DLL430\EM\StateStorage430\StateStorage430.h`,
-`DLL430_v3\src\TI\DLL430\EM\StateStorage430\StateStorage430.cpp`,
-`DLL430_v3\src\TI\DLL430\EM\Trace\Trace430.h`,
-`DLL430_v3\src\TI\DLL430\EM\Trace\Trace430.cpp`,
-`DLL430_v3\src\TI\DLL430\EM\Trigger\Trigger430.cpp`,
-`DLL430_v3\src\TI\DLL430\EM\Trigger\Trigger430.h`,
-`DLL430_v3\src\TI\DLL430\EM\VariableWatch\VariableWatch430.h`,
-`DLL430_v3\src\TI\DLL430\EM\VariableWatch\VariableWatch430.cpp`
-
-
 Read this register (i.e. address `0x9F`) to control the state of the 
 trace buffer. Example in `_hal_WaitForStorage` in 
 `Bios\src\hal\macros\WaitForStorage.c`.
 
 
 ## `NXTSTATE0` (`0xA0`/`0xA1`)
+
+> **Files:**  
+`DLL430_v3\src\TI\DLL430\EM\Sequencer\Sequencer430.cpp`,
+`DLL430_v3\src\TI\DLL430\EM\Sequencer\Sequencer430.h`
 
 > This register is missing in current **EEM_defs.h** header file and was 
 > obtained directly from **MSP430.DLL** source files.
@@ -891,11 +891,12 @@ This register contains the first part of sequencer steps.
 - **NS*n***: Next step.
 - **TID*n***: Trigger ID.
 
-Files: `DLL430_v3\src\TI\DLL430\EM\Sequencer\Sequencer430.cpp`,
-`DLL430_v3\src\TI\DLL430\EM\Sequencer\Sequencer430.h`
-
 
 ## `NXTSTATE1` (`0xA2`/`0xA3`)
+
+> **Files:**  
+`DLL430_v3\src\TI\DLL430\EM\Sequencer\Sequencer430.cpp`,
+`DLL430_v3\src\TI\DLL430\EM\Sequencer\Sequencer430.h`
 
 > This register is missing in current **EEM_defs.h** header file and was 
 > obtained directly from **MSP430.DLL** source files.
@@ -911,11 +912,12 @@ This register contains the second part of sequencer steps.
 - **NS*n***: Next step.
 - **TID*n***: Trigger ID.
 
-Files: `DLL430_v3\src\TI\DLL430\EM\Sequencer\Sequencer430.cpp`,
+
+## `SEQ_CTL` (`0xA6`/`0xA7`)
+
+> **Files:**  
+`DLL430_v3\src\TI\DLL430\EM\Sequencer\Sequencer430.cpp`,
 `DLL430_v3\src\TI\DLL430\EM\Sequencer\Sequencer430.h`
-
-
-### `SEQ_CTL` (`0xA6`/`0xA7`)
 
 > This register is missing in current **EEM_defs.h** header file and was 
 > obtained directly from **MSP430.DLL** source files.
@@ -937,11 +939,14 @@ current **MSP430.DLL**.
 - **RST / `SEQ_RESET` (`0x0040`)**: Reset bit. Note that this seems to 
 be a software flag, as it is filtered out before sending to the hardware. 
 
-Files: `DLL430_v3\src\TI\DLL430\EM\Sequencer\Sequencer430.cpp`,
-`DLL430_v3\src\TI\DLL430\EM\Sequencer\Sequencer430.h`
 
+## `CCNT0CTL` (`0xB0`/`0xB1`) / CCNT1CTL (`0xB8`/`0xB9`)
 
-### `CCNT0CTL` (`0xB0`/`0xB1`) / CCNT1CTL (`0xB8`/`0xB9`)
+> **Files:**  
+`DLL430_v3\src\TI\DLL430\EEM\CycleCounter.cpp`,
+`DLL430_v3\src\TI\DLL430\EEM\CycleCounter.h`,
+`DLL430_v3\src\TI\DLL430\EM\CycleCounter\CycleCounter430.cpp`,
+`DLL430_v3\src\TI\DLL430\EM\CycleCounter\CycleCounter430.h`
 
 This register is the general control for the cycle counter.
 
@@ -997,13 +1002,14 @@ Total number of counters per device family:
 | EMEX_MEDIUM_5XX     |     1     |
 | EMEX_LARGE_5XX      |     2     |
 
-Files: `DLL430_v3\src\TI\DLL430\EEM\CycleCounter.cpp`,
+
+## `CCNT0L` (`0xB2`/`0xB3`) / CCNT0H (`0xB4`/`0xB5`) / CCNT1L (`0xBA`/`0xBB`) / CCNT1H (`0xBC`/`0xBD`)
+
+> **Files:**  
+`DLL430_v3\src\TI\DLL430\EEM\CycleCounter.cpp`,
 `DLL430_v3\src\TI\DLL430\EEM\CycleCounter.h`,
 `DLL430_v3\src\TI\DLL430\EM\CycleCounter\CycleCounter430.cpp`,
 `DLL430_v3\src\TI\DLL430\EM\CycleCounter\CycleCounter430.h`
-
-
-### `CCNT0L` (`0xB2`/`0xB3`) / CCNT0H (`0xB4`/`0xB5`) / CCNT1L (`0xBA`/`0xBB`) / CCNT1H (`0xBC`/`0xBD`)
 
 These registers stores the 24-bit counters 0 and 1. Counters are split in 
 two parts.
@@ -1050,16 +1056,15 @@ uint64_t fromLFSR(uint64_t lfsr)
 	return value;
 }
 ```
-
-Files: `DLL430_v3\src\TI\DLL430\EEM\CycleCounter.cpp`,
-`DLL430_v3\src\TI\DLL430\EEM\CycleCounter.h`,
-`DLL430_v3\src\TI\DLL430\EM\CycleCounter\CycleCounter430.cpp`,
-`DLL430_v3\src\TI\DLL430\EM\CycleCounter\CycleCounter430.h`
 	
 
-### `CCNT1REACT` (`0xBE`/`0xBF`)
+## `CCNT1REACT` (`0xBE`/`0xBF`)
 
 > The `CCNT1_REACT` is an alias for `CCNT1REACT`.
+
+> **Files:**  
+`DLL430_v3\src\TI\DLL430\EM\TriggerManager\TriggerManager430.cpp`,
+`DLL430_v3\src\TI\DLL430\EM\TriggerManager\TriggerManager430.h`
 
 This register contains the reaction value only implemented in `CCNT1`, 
 for the specific configurations: `CCNTSTT1`, `CCNTSTP1` and `CCNTCLR1`. 
@@ -1096,7 +1101,4 @@ cycles used by the CPU to execute certain tasks. On some devices, the
 cycle counter operation can be controlled using triggers. This allows, 
 for example, conditional profiling, such as profiling a specific 
 section of code. 
-
-Files: `DLL430_v3\src\TI\DLL430\EM\TriggerManager\TriggerManager430.cpp`,
-`DLL430_v3\src\TI\DLL430\EM\TriggerManager\TriggerManager430.h`
 
