@@ -251,7 +251,29 @@ a bulk.
 ![EEM Data Exchange](images/emex_exchange_flow.svg)
 
 **Used Notation**: For the examples in this text the *pseudo-function* 
-`EEM(<hw-register>)` will be used.
+`EEM(<hw-register>)` will be used, which actually means two **DR** 
+accesses, the first for the address and the second for the data.
+
+Read example:
+```cpp
+variable = EEM(<port>);
+```
+expands to:
+```cpp
+DR(<port>);
+variable = DR(0);
+```
+
+Write example:
+```cpp
+EEM(<port>) = <value>;
+```
+expands to:
+```cpp
+DR(<port>);
+DR(<value>);
+```
+
 
 
 ## Read or Write Operation
@@ -832,12 +854,16 @@ if (isDirty)
 
 ## `STOR_DPORT` (`0x9C`/`0x9D`)
 
+> **Files:**  
+`Bios\src\hal\macros\WaitForStorage.c`,  
+`Bios\src\hal\macros\WaitForStorageX.c`
+
 > This register is missing in current **EEM_defs.h** header file and was 
 > obtained directly from **MSP430.DLL** source files.
 
 This register is used to retrieve data stored in the trace buffer. Note 
-that access should be performed in pairs: the first 16 or 32-bit value 
-returns the **MAB** value and the second the **MDB** value.
+that access should be performed in two cycles: the first 16 or 32-bit 
+value returns the **MAB** value and the second the **MDB** value.
 
 > Note that **CPUX** and **CPUXv2** implements 32-bit EEM registers
 > while legacy CPU only 16-bit transfers are allowed.
@@ -858,6 +884,11 @@ access returns the **MAB** and the second access returns the **MDB**.
 > It is not known if write access is allowed for this register.
 
 
+### Examples
+
+See `STOR_ADDR`.
+
+
 ## `STOR_CTL` (`0x9E`/`0x9F`)
 
 > **Files:**  
@@ -871,9 +902,12 @@ access returns the **MAB** and the second access returns the **MDB**.
 `DLL430_v3\src\TI\DLL430\EM\VariableWatch\VariableWatch430.cpp`
 
 This register controls the trace buffer. The trace buffer has space for 
-up to 8 samples. Each position of this buffer contains the 16-bit value 
-present on the MAB and the 16-bit value present on the MDB. Data is 
-sampled according to a flexible set of trigger configurations.
+up to 8 samples. Each position of this buffer contains the value 
+present on the MAB and the value present on the MDB. Data is sampled 
+according to a flexible set of trigger configurations.
+
+The width of each buffer cell depends on the CPU architecture: 16-bit 
+for legacy models and 32-bit for CPUX or CPUXv2.
 
 |   15  |   14  |   13  |   12  |   11  |   10  |   9   |   8   |
 |:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|
@@ -1137,7 +1171,7 @@ uint64_t fromLFSR(uint64_t lfsr)
 ```
 	
 
-## `CCNT1REACT` (`0xBE`/`0xBF`)
+## `CCNT1REACT`/`CCNT1_REACT` (`0xBE`/`0xBF`)
 
 > The `CCNT1_REACT` is an alias for `CCNT1REACT`.
 
