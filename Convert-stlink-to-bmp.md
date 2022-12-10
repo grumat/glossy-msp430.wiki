@@ -1,14 +1,38 @@
 # Converting a Clone ST-Link to BMP
 
+----
+> **This MOD is unrelated to the Glossy-MSP430 project.**
+----
+
 > Note that this procedure does not use the original STLink bootloader and 
 > you **should not follow these instructions** on a legitimate board, because 
 > your original license key will be erase and you will not be able to revert 
 > it back to the original STLink as it once was.  
-> The blackmagic site has proper instructions that apply to an original 
-> board, preserving the original bootloader
+> The [blackmagic site](https://github.com/blackmagic-debug/blackmagic) has 
+> proper instructions that apply to an original board, preserving the original 
+> bootloader.
 
-Buying those hardware pieces from China's web stores just to reuse the plastic 
-case tends to accumulate their _original_ PCBs, which we can reuse them for ARM development.
+
+## Summary of this Modding Guide
+
+**Applies to:** STLinkV2 fake/clones using the same plastic case sold by ST.
+
+**Goal 1:** Add a VCP port to the original circuit.
+
+**Goal 2:** Install the [Black Magic Probe](https://github.com/blackmagic-debug/blackmagic) 
+firmware into these clones.
+
+**Constraint:** The SWIM functionality will be deactivated.
+
+**Additional Advantage:** The MOD is also compatible to STLinkV2+VCP variant, 
+by installing the proper firmware.
+
+
+## Introduction
+
+Since I am buying those hardware pieces from China's web stores just to reuse 
+the plastic case, I am accumulating lots of _original_ PCBs, which we can 
+reuse for ARM development.
 
 Instead of the ST-Link V2 provided with those generic clones, we just want to 
 convert them to ST-Link V2-1 by adding the VCP feature. For sure, the firmware 
@@ -23,8 +47,8 @@ When disassembling a generic ST-Link clone:
 
 > Note how chinese are hypocritical: The MCU has its code erased. Strange how 
 > a theft that steal case form, logotype and firmware wants to _protect_ this 
-> very bad hardware implementation of the original product. No ESD protection 
-> on USB and JTAG bus is provided. no current limiting resistors either. 
+> very rough hardware implementation of the original product. No ESD protection 
+> on USB and JTAG bus is provided; no impedance matching resistors either.  
 > Original design can be found on ST website.
 
 
@@ -39,9 +63,9 @@ Perform following steps:
 the picture;
 - Remove R13 and R17, also part of the SWIM interface;
 - Solder two wires as illustrated in blue and purple lines; Note that it 
-is recommended to solder at the right side of the resistor, so it is used 
-in series with the connection, which helps to current limit the outputs in 
-case  wires are short circuited.
+is recommended to solder at the right side of the resistor **R15**/**R16**, 
+so it is used in series with the connection, which helps with impedance 
+matching when connecting this line to a high impedance input.
 
 This is a picture of the modified board:
 
@@ -49,6 +73,8 @@ This is a picture of the modified board:
 
 Please take care to leave the space around the white connector free, because 
 of the form of the plastic shell. The wire that is soldered to **R16** needs to keep enough distance of the white connector, so it follows a straight line from the pin to the resistor.
+
+![stlink-patch-zoom-fs8.png](images/stlink-patch-zoom-fs8.png)
 
 
 ## Pinout of the board
@@ -66,11 +92,12 @@ is performed.
 
 ## Building the firmware
 
-A rough step by step id performed the following way.
+A rough step by step is performed the following way.
 
-Create an Ubuntu installation in WSL and install development stuff.
+Create an Ubuntu installation in WSL and install development stuff (packages **build-essential**, **crossbuild-essential-armel**, **gcc-arm-none-eabi**, ...).
 
-Steps to build a BMP ignoring the original STLink bootloader:
+Steps to build a BMP firmware (this is not compatible with the original STLink 
+bootloader):
 
 ```bash
 git clone https://github.com/blackmagic-debug/blackmagic.git
@@ -127,8 +154,39 @@ This will install the BMP firmware. Reconnect modified STLink to start using
 it. Note that in the future, only the last step is required when upgrading 
 the firmware to a newer version.
 
-> If you are interested, with these change, you can convert your unit to 
-> STLink V2-1, supporting a Virtual COM Port. Search for 
-> `STLink-2_1_V2J37M26 (STM32+MSD+VCP).bin` on the github. There are 
-> *custom STLink* projects which dumps a valid image. By writing it into 
-> the modified STLink board you will be able to use the debugger with **VCP**!
+
+## A full featured batch File
+
+The example below shows a full featured batch file for the described **dfu** 
+feature:
+
+```bat
+@ECHO OFF
+echo BLACK MAGIC PROBE UPDATER
+if "%~1"=="" (
+	echo ERROR! Plz specify the BMP BIN file with the update!
+	goto :EOF
+)
+
+if not exist %1 (
+	echo ERROR! The specified file was not found!
+	goto :EOF
+)
+
+echo Writing new firmware file: %1
+dfu-util-static.exe -d 1d50:6018,:6017 -s 0x08002000:leave -D %1
+```
+
+Copy and paste this contents to a `BMP-upgrade.bat` file and save it to the 
+same folder where the dfu-utility was extracted.
+
+
+## STLinkV2 with VCP option
+
+If you are interested, with these change, you can convert your unit to 
+STLink V2-1, supporting a Virtual COM Port.  
+Search for `STLink-2_1_V2J37M26 (STM32+MSD+VCP).bin` on the github. There are 
+*custom STLink* projects which dumps a valid image. By writing it into 
+the modified STLink board you will be able to use the debugger with **VCP**!
+
+Personally, I find it much more useful than the SWIM interface.
