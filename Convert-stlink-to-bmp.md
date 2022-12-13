@@ -151,7 +151,8 @@ above:
   connection cannot be established.
     - If you are using ST-Link or original STLink V2, you need to connect 
     this signal to the pin 1 of the 20-pin JTAG connector.
-    - If you are using another STLink V2 clone, this wire is simply not required.
+    - If you are using another STLink V2 clone, this wire is simply not 
+    required.
 
   **Tip:** Use a soft rubber to hold the jumper wires. Just insert the 
   pins into the pads and perforate the rubber while holding it in the 
@@ -171,8 +172,9 @@ target STLink board.
 Now reconnect the target STLink. It will enter DFU since it has no firmware.
 
 > Download a copy of the open source dfu tool. I recommend downloading the 
-> **dfu-util-0.9-win64** version, because newer versions strictly enforce 
-> file contents and you may get into trouble to figure out how to proceed.
+> [dfu-util-0.9-win64](https://sourceforge.net/projects/dfu-util/files/dfu-util-0.9-win64.zip/download) 
+> version, because newer versions strictly enforce file contents and you 
+> may get into trouble to figure out how to proceed.
 
 Using an **Admin Command Prompt**, `cd` to the directory where dfu-util 
 were extracted and type:
@@ -188,7 +190,8 @@ upgrading the firmware to a newer version.
 
 ## A full featured batch File
 
-The example below shows a full featured batch file for the described **dfu** feature:
+The example below shows a full featured batch file for the described 
+**dfu** feature:
 
 ```bat
 @ECHO OFF
@@ -207,18 +210,21 @@ echo Writing new firmware file: %1
 dfu-util-static.exe -d 1d50:6018,:6017 -s 0x08002000:leave -D %1
 ```
 
-Copy and paste this contents to a `BMP-upgrade.bat` file and save it to the 
-same folder where the dfu-utility was extracted.
-Now you can specify `BMP-upgrade.bat <path-to-firmware>` to perform the 
-upgrade.
+Copy and paste this contents to a `BMP-upgrade.bat` file and save it to 
+the same folder where the dfu-utility was extracted. I keep this batch 
+file so I can easily perform upgrades in the future.
+
+Now you can specify `BMP-upgrade.bat <path-to-firmware>` to perform any 
+future upgrade.
 
 
 ## STLinkV2 with VCP option
 
 If you are interested, with these change, you can convert your unit to 
 STLink V2-1, supporting a Virtual COM Port.  
-Search for `STLink-2_1_V2J37M26 (STM32+MSD+VCP).bin` on the github. There are 
-*custom STLink* projects which dumps a valid image. By writing it into 
-the modified STLink board you will be able to use the debugger with **VCP**!
+Go and search for `STLink-2_1_V2J37M26 (STM32+MSD+VCP).bin` on the 
+github. There are *custom STLink* projects which dumps a valid image. By 
+writing it into the modified STLink board you will be able to use the 
+debugger with **VCP**!
 
-Personally, I find it much more useful than the SWIM interface.
+Personally, I find VCP much more useful than the SWIM interface.
