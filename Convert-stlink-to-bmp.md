@@ -135,6 +135,8 @@ git checkout v1.8.2
 make PROBE_HOST=stlink
 ```
 
+## Writing the Compiled Firmware
+
 Now using Windows and a second STLink (using ST firmware), write the 
 `blackmagic_dfu.bin` into 0x08000000 using the STM32CubeProgrammer. 
 Please check the pin-out as shown on a previous picture.
@@ -218,9 +220,10 @@ Now you can specify `BMP-upgrade.bat <path-to-firmware>` to perform any
 future upgrade.
 
 
-## STLinkV2 with VCP option
+## **Bonus Feature:** STLinkV2 with VCP option
 
-If you are interested, with these change, you can convert your unit to 
+If you are not interested on the Black Magic Probe and still want to use 
+the original STLink, with these change, you can convert your unit to 
 STLink V2-1, supporting a Virtual COM Port.  
 Go and search for `STLink-2_1_V2J37M26 (STM32+MSD+VCP).bin` on the 
 github. There are *custom STLink* projects which dumps a valid image. By 
@@ -228,3 +231,27 @@ writing it into the modified STLink board you will be able to use the
 debugger with **VCP**!
 
 Personally, I find VCP much more useful than the SWIM interface.
+
+
+# **APPENDIX A:** Flash Size Issues With Firmware Version 1.10
+
+When following this procedure with firmware 1.10 you will probably 
+encounter a build error telling you that there is no more flash space:
+
+```
+  ...
+  CC      platforms/common/aux_serial.c
+  LD      blackmagic.elf
+Memory region         Used Size  Region Size  %age Used
+             rom:      140028 B       128 KB    106.83%
+             ram:       11852 B        20 KB     57.87%
+/usr/lib/gcc/arm-none-eabi/9.2.1/../../../arm-none-eabi/bin/ld: address 0x802216c of blackmagic.elf section `.text' is not within region `rom'
+/usr/lib/gcc/arm-none-eabi/9.2.1/../../../arm-none-eabi/bin/ld: blackmagic.elf section `.data' will not fit in region `rom'
+/usr/lib/gcc/arm-none-eabi/9.2.1/../../../arm-none-eabi/bin/ld: address 0x802216c of blackmagic.elf section `.text' is not within region `rom'
+/usr/lib/gcc/arm-none-eabi/9.2.1/../../../arm-none-eabi/bin/ld: region `rom' overflowed by 8956 bytes
+collect2: error: ld returned 1 exit status
+make[1]: *** [Makefile:136: blackmagic.elf] Error 1
+make: *** [Makefile:17: all] Error 2
+```
+
+The solution that I used was the suggestion in the issue [ARM gcc 13.2.rel1 compatibility #1677](https://github.com/blackmagic-debug/blackmagic/issues/1677). By removing the the `efm32.c` line of `src/Makefile` I've managed to compile the new firmware. Beware that this modification turned support for EFM32 off.
