@@ -1,5 +1,3 @@
-# ST-Link V2 MSP430 Debugger - Quick Start Guide
-
 ## Overview
 
 This guide explains how to use a repurposed ST-Link V2 clone ($3-5) with Glossy-MSP430 firmware to debug and program MSP430 microcontrollers. The firmware implements a **Black Magic Probe-compatible GDB server**, allowing you to use standard ARM debugging workflows with MSP430 targets.
