@@ -249,6 +249,8 @@ class GeneratorSTLinkPWM { /* ... */ };
 
 ## Part 3: Timing and Synchronization
 
+![](images/stlink-waveform.jpg)
+
 ### 8-Count Waveform Cycle
 
 **Detailed timing diagram with signal relationships:**

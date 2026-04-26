@@ -361,4 +361,45 @@ Ready to Connect            | 27.73 ms |    27.46 ms   |       27.35 ms
 > **Note:** Database lookup takes typical 19.8 ms, that represents most of the consumed time until the firmware is ready to connect.  SPI communication proves to be the best option, even with the additional bogus bits required for alignment.  
 Note that ST-Link clones cannot be used this way as there are no internal connection required for the timer that controls the TMS signal.
 
-> **Note 2:** I will develop a read memory benchmark routine to obtain a more expressive result.
+> **Note 2:** A read memory benchmark routine would provide more expressive results (throughput in bytes/sec for typical operations like flash reads).
+
+## Alternative Approach: Timer/DMA for Hardware with Constraints
+
+While the SPI approach achieves 9 MHz on the BluePill, it has a critical limitation: **hardware dependency**. All JTAG signals must share the same GPIO port, and both an SPI peripheral and timer with accessible output are required.
+
+### The ST-Link V2 Problem
+
+ST-Link V2 clones present a different hardware topology:
+- JTDI, JTDO on **Port A** 
+- JTCK, JTMS on **Port B** (split across different ports)
+- No accessible SPI peripheral without reverse-engineering internal connections
+
+### The Timer/DMA Solution
+
+Instead of SPI, use **Timer PWM for clock generation + DMA for data transfers**:
+
+```
+Timer:      ┌─┬─┬─┬─┬─┬─┬─┬─┐ (8-count cycle)
+            │ │ │ │ │ │ │ │ │
+PWM (JTCK): │███████│    │  │ (50% duty cycle)
+DMA Read:   │█│ │ │ │ │ │ │ │ (sample JTDO)
+DMA Write:  │ │█│ │ │ │ │ │ │ (setup JTDI)  
+DMA TMS:    │ │ │█│ │ │ │ │ │ (control JTMS)
+```
+
+**Advantages:**
+- Works on split-port hardware (each port has independent DMA)
+- Automatic clock via PWM (no manual clock bit manipulation)
+- Deterministic, jitter-free timing (hardware-driven, not software)
+- Portable to any GPIO-capable MCU
+
+**Trade-off:**
+- Maximum frequency: 2.25 MHz (vs 9 MHz with SPI) due to DMA arbitration delays
+- More complex setup (3 DMA channels + PWM configuration)
+
+**When to use:**
+- For accessibility/education variants (e.g., $5 ST-Link V2 vs $20 dedicated hardware)
+- When targeting hardware with split GPIO ports
+- When cost reduction justifies lower throughput
+
+See **STLINKV2-REPURPOSING.md** for detailed analysis of this approach.
