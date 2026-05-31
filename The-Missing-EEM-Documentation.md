@@ -690,6 +690,92 @@ database. On CPUXv2 this is partially cached by a questionable procedure.
 > A reset is required for those options to take effect.
 
 
+## `ETKEYSEL` (`0x0110`) / `ETCLKSEL` (`0x011E`) — Per-Module Clock Control (CPUXv2)
+
+> **Files:**  
+`Bios\src\hal\macros\SyncJtag_AssertPor_SaveContextXv2.c`,  
+`Bios\src\hal\macros\SyncJtag_Conditional_SaveContextXv2.c`,  
+`Bios\include\modules.h`
+
+> No TI document describes these registers. The information below was
+> reverse-engineered from the **MSP-FET / MSPDebugStack** firmware
+> (`modules.h` and the `*Xv2` HAL macros) — this is the "missing" part of
+> the missing documentation.
+
+On legacy **CPU**/**CPUX** the clock-on-halt behavior of the on-chip
+peripherals is selected by a single 16-bit bitmap, `MODCLKCTRL0` (`0x8A`,
+above), reached through the EEM data-exchange port
+(`IR_EMEX_DATA_EXCHANGE`). **CPUXv2 replaces that fixed bitmap with an
+enumerated, per-module scheme** addressed through `ETKEYSEL`/`ETCLKSEL`.
+
+**Key difference from every other register on this page:** `ETKEYSEL` and
+`ETCLKSEL` are **not** EEM registers and are **not** reached through
+`IR_EMEX_DATA_EXCHANGE`. They are ordinary device memory locations written
+with a normal memory-write JTAG sequence (`WriteMemWordXv2` in the UIF,
+`WriteWord()` here). `ETKEY = 0x9600` is a write-unlock key folded into the
+`ETKEYSEL` value.
+
+### Protocol: select-then-set
+
+Each peripheral that has emulation clock control is identified by an 8-bit
+**peripheral ID** (`ETWPID_*`, listed below). To configure one module:
+
+```cpp
+WriteWord(ETKEYSEL, ETKEY | pid);   // 0x9600 | pid -> select module `pid`
+WriteWord(ETCLKSEL, run_on_halt);   // 1 = clock keeps running on halt, 0 = stop
+```
+
+The debugger walks the device's full module list once, right after POR,
+inside `SyncJtag_AssertPor_SaveContext` (the `*Xv2` variant). The list of
+PIDs is device-specific and comes from the chip database; the run/stop
+decision for slot *i* is bit *i* of the cached `MODCLKCTRL0` word
+(`_hal_mclkCntrl0` in the UIF, default `0x0417`):
+
+```cpp
+for (i = 0; i < 32; ++i)
+{
+    pid = module_pid[i];               // device module table, 0 = empty slot
+    if (pid == 0)
+        continue;                      // skip unpopulated slots
+    v = (mclkCntrl0 & (1u << i)) ? 1 : 0;
+    WriteWord(ETKEYSEL, ETKEY | pid);
+    WriteWord(ETCLKSEL, v);
+}
+```
+
+So the per-module **slot index** `i` is shared between the module table
+(which PID lives in slot `i`) and the `MODCLKCTRL0` bitmap (which bit
+controls slot `i`). A `pid == 0` entry (`ETWPID_EMPTY`) means "no module in
+this slot" and must be skipped — selecting the null PID is a no-op at best.
+
+### Peripheral IDs (`ETWPID_*`, from `modules.h`)
+
+| Module        | PID    | Module        | PID    | Module        | PID    |
+|:--------------|:------:|:--------------|:------:|:--------------|:------:|
+| `EMPTY`       | `0x00` | `TA2_0..2`    |`0x8B-8D`| `TB7_0..2`   |`0x9D-9F`|
+| `CRC16`       | `0x09` | `TA3_0..2`    |`0x8E-90`| `USCI0..3`   |`0x28-2B`|
+| `WDT_A`       | `0x0A` | `TA5_0..2`    |`0x91-93`| `eUSCIA0/A1` |`0x2C-2D`|
+| `USB`         | `0x40` | `TA7_0..2`    |`0x94-96`| `eUSCIB0`    | `0x30` |
+| `AES`         | `0x60` | `TD3_0..3`    |`0x74-77`| `RTC`/`BTRTC`| `0x8A` |
+| `COMP_B`      | `0xA8` | `TB3_0..2`    |`0x97-99`| `DAC12_0/1`  |`0xC0-C1`|
+| `LCD_B`       | `0xB0` | `TB5_0..2`    |`0x9A-9C`| `SD16A_4`    | `0xD4` |
+| `APOOL`       | `0xB5` | `RF1A/1B`     |`0xBC-BD`| `ADC10_A`    | `0xD6` |
+| `RF2A/2B`     |`0xBE-BF`| `ADC12_A`    | `0xD8` |               |        |
+
+A multi-channel timer (e.g. `TA3`) appears as several consecutive PIDs
+because each capture/compare clock domain is selectable independently.
+
+### Implementation in this probe
+
+`TapDev430Xv2::SyncJtagAssertPorSaveContext()` implements exactly this
+loop. The per-device PID table is stored in the generated chip database as
+`ChipInfoDB::EtwCodes::etw_codes_[32]` (`DecodeEemTimer()` fills slot
+`index_` with `value_`), and the run/stop word is `CpuContext::eem_clk_ctrl_`
+(initialized to `0x0417`, the same default the MSP430.dll uses for
+`MODCLKCTRL0`). The `ETKEY`/`ETKEYSEL`/`ETCLKSEL` constants live in
+`TapPlayer.h`.
+
+
 ## `EVENT_REACT` (`0x94`/`0x95`)
 
 This is the event reaction register, where each bit enables a connection 
